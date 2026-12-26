@@ -36,6 +36,11 @@ final class RecordingUsermanagerDatabaseFixture implements IDatabase {
 	public function connect(): void { $this->connections++; }
 	public function connected(): bool { return $this->connections > 0; }
 	public function disconnect(): void { $this->connections = 0; }
+	/** This fixture does not simulate connection-pinned work. */
+	public function withConnectionScope(callable $work): mixed {
+		throw new \LogicException('This test fixture does not support connection scopes.');
+	}
+
 	public function beginTransaction(): void { $this->queries[] = 'BEGIN'; }
 	public function commit(): void { $this->queries[] = 'COMMIT'; }
 	public function rollback(): void { $this->queries[] = 'ROLLBACK'; }

@@ -43,6 +43,28 @@ final class StaticClassMapStub implements IClassMap {
 	}
 	public function generate($regenerate = false): void {}
 	public function getApps() { return []; }
+
+	/** Lists interfaces known from explicitly registered fixture instances. */
+	public function getInterfaces(): array {
+		$interfaces = [];
+		foreach ($this->instances as $instance) {
+			foreach (class_implements($instance) ?: [] as $interface) $interfaces[$interface] = true;
+		}
+		$names = array_keys($interfaces);
+		sort($names, SORT_STRING);
+		return $names;
+	}
+
+	/** Lists the registered implementation classes without creating new instances. */
+	public function getClassesByInterface(string $interface): array {
+		if (!interface_exists($interface)) return [];
+		$classes = [];
+		foreach ($this->instances as $instance) {
+			if ($instance instanceof $interface) $classes[] = $instance::class;
+		}
+		return array_values(array_unique($classes));
+	}
+
 	public function &getInstances(array $criteria = []) { return $this->instances; }
 	public function &getInstancesByInterface($interface) {
 		$results = array_values(array_filter($this->instances, static fn(object $instance): bool => $instance instanceof $interface));

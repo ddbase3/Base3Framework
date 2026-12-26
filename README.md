@@ -340,6 +340,25 @@ The BASE3 Framework can be extended through numerous plugins that add modular fu
 
 > You can find more plugins at: [github.com/topics/base3-plugin](https://github.com/topics/base3-plugin)
 
+## Framework contract test fixtures
+
+Standalone PHPUnit fixtures implement the installed `IDatabase` contract.
+`RecordingDatabaseStub` simulates synchronous connection scopes so that the
+existing migration runner tests exercise their callback, lock and history
+operations; it is not a physical database or proof of connection pinning on
+MySQL/Postgres. The usermanager, state-store and logger fixtures deliberately
+reject connection-scope work that they do not simulate. The corresponding
+real database integration tests remain responsible for verifying physical
+connection behavior. Use the existing PHPUnit suite, including
+`test/Support/RecordingDatabaseStubTest.php` and the migration runner tests.
+
+The existing `StaticClassMapStub` and `ClassMapStub` expose the registered
+interfaces and unique available implementation classes without instantiating
+services. The fixed `StartedSessionFixture` is only an active-session guard
+fixture: it cannot release a real session lock or perform scoped session work.
+`test/Support/FixtureContractTest.php` covers these discovery and guard limits;
+real session lifecycle tests remain under `test/Session/`.
+
 ## Contributing
 
 Contributions are welcome. Follow `docs/coding-conventions.md` and document new public interfaces clearly.

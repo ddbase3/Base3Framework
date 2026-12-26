@@ -44,6 +44,11 @@ final class DatabaseLoggerTestDouble1 implements IDatabase {
 			public function disconnect(): void {
 			}
 
+			/** This fixture does not simulate connection-pinned work. */
+			public function withConnectionScope(callable $work): mixed {
+				throw new \LogicException('This test fixture does not support connection scopes.');
+			}
+
 			public function beginTransaction(): void {
 				$this->calls[] = ['m' => 'beginTransaction'];
 			}

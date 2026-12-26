@@ -47,6 +47,11 @@ final class DatabaseStateStoreTestDouble1 implements IDatabase {
 				$this->queries[] = 'disconnect';
 			}
 
+			/** This fixture does not simulate connection-pinned work. */
+			public function withConnectionScope(callable $work): mixed {
+				throw new \LogicException('This test fixture does not support connection scopes.');
+			}
+
 			public function beginTransaction(): void {
 				$this->queries[] = 'beginTransaction';
 			}

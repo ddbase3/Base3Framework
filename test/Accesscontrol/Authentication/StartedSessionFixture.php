@@ -25,6 +25,14 @@ final class StartedSessionFixture implements ISession {
 	public function started(): bool { return true; }
 	public function getId(): string { return 'fixture'; }
 	public function start(): bool { return true; }
+	/** The guard fixture does not own a real, releasable session lock. */
+	public function release(): bool { return false; }
+
+	/** Reject operations outside this fixed active-session guard fixture's scope. */
+	public function withSession(callable $work): mixed {
+		throw new \LogicException('The fixed session guard fixture does not support scoped session work.');
+	}
+
 	public function destroy(): bool { return false; }
 	public function get(string $key, mixed $default = null): mixed { return $default; }
 	public function set(string $key, mixed $value): void {}

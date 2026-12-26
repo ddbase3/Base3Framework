@@ -73,6 +73,22 @@ rights checks and known operational gaps remain documented in the site and
 ClientStack privacy statements. No remote file storage service is introduced.
 
 
+## Framework contract test fixtures
+
+The standalone SQL-recording test doubles implement the current `IDatabase`
+connection-scope signature. The migration test double simulates callback and
+connection-scope lifecycle with synthetic data in memory; other test doubles
+explicitly reject unsupported connection-scope work. There is no runtime
+backend change, database migration, new data recipient, retention or logging
+behavior. Actual connection lifecycle and security remain subject to the
+existing real-database integration tests.
+
+The class map fixtures now list synthetic registered interfaces and classes
+without resolving or instantiating services. The fixed active-session guard
+fixture explicitly does not support release or scoped session work. These are
+test-only changes, with no modification to real session storage, authentication,
+credentials, permissions, recipients or retention.
+
 ## Read-only source diagnostics (2026-11-12)
 
 BASE3's structured diagnostics now include checks for module manifests,

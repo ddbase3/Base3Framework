@@ -36,10 +36,38 @@ final class RecordingDatabaseStub implements IDatabase {
 	public int $errorCode = 0;
 	public string $errorText = '';
 	public int $connectCalls = 0;
+	private int $connectionScopeDepth = 0;
 
-	public function connect(): void { $this->connectCalls++; }
+	public function connect(): void {
+		if ($this->connectionScopeDepth > 0 && !$this->connectedFlag) {
+			throw new \RuntimeException('Scoped test database connection was lost.');
+		}
+		$this->connectCalls++;
+	}
+
 	public function connected(): bool { return $this->connectedFlag; }
-	public function disconnect(): void { $this->connectedFlag=false; }
+
+	public function disconnect(): void {
+		if ($this->connectionScopeDepth > 0) {
+			throw new \LogicException('Cannot disconnect an active test database connection scope.');
+		}
+		$this->connectedFlag = false;
+	}
+
+	/** Simulates a pinned connection for SQL-recording tests, not a physical database. */
+	public function withConnectionScope(callable $work): mixed {
+		if ($this->connectionScopeDepth === 0) $this->connect();
+		if (!$this->connected()) throw new \RuntimeException('Test database connection unavailable.');
+
+		$this->connectionScopeDepth++;
+		try {
+			$result = $work();
+			if (!$this->connected()) throw new \RuntimeException('Scoped test database connection was lost.');
+			return $result;
+		} finally {
+			$this->connectionScopeDepth--;
+		}
+	}
 	public function beginTransaction(): void {}
 	public function commit(): void {}
 	public function rollback(): void {}

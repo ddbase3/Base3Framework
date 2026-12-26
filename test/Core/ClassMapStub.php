@@ -158,6 +158,28 @@ class ClassMapStub implements IClassMap {
 		return array_keys($this->apps);
 	}
 
+	public function getInterfaces(): array {
+		$this->calls[] = ['method' => 'getInterfaces'];
+		$interfaces = [];
+		foreach ($this->apps as $app) {
+			foreach (array_keys($app['interface']) as $interface) $interfaces[$interface] = true;
+		}
+		$names = array_keys($interfaces);
+		sort($names, SORT_STRING);
+		return $names;
+	}
+
+	public function getClassesByInterface(string $interface): array {
+		$this->calls[] = ['method' => 'getClassesByInterface', 'interface' => $interface];
+		$classes = [];
+		foreach ($this->apps as $app) {
+			foreach ($app['interface'][$interface] ?? [] as $class) {
+				if (class_exists($class)) $classes[] = $class;
+			}
+		}
+		return array_values(array_unique($classes));
+	}
+
 	public function getPlugins() {
 		$this->calls[] = [
 			'method' => 'getPlugins'
