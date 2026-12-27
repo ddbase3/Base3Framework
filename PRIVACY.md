@@ -107,3 +107,16 @@ so diagnostics must not be exposed to unauthorized users. Web-server access
 logs or host-provided monitoring may retain requests to the diagnostic UI;
 those records and their retention are outside the checks and must be
 verified for each deployment.
+
+## Native password authentication regression fixtures
+
+The standalone tests use synthetic login names and locally computed hashes
+only. They do not authenticate real users, access production credential rows,
+create a credential store or alter existing session, retention and deletion
+behavior. The Core owner documents the actual native password processing.
+
+## Native account lifecycle
+
+Native account registration, verification, approval and password recovery are implemented by Core and the composing XRM project. Host-native accounts are not migrated to XRM. The operator must configure email delivery and finalize account notices before public enrollment. The account lifecycle-specific plugin privacy documents describe the actual new fields and flows.
+
+Account approval remains inside the authorized settings area; only bounded verified pending account metadata is displayed. No additional persistent data store is introduced.

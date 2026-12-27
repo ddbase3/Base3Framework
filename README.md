@@ -439,3 +439,17 @@ shared page header. Direct `/` and `/index.php` now use the same configured
 The Base3Template launcher uses the existing ClientStack dock targets to
 shrink the website while the panel is docked. No new launcher mode or
 additional frontend asset is introduced.
+
+## Native password authentication tests
+
+The standalone Base3SystemAuth fixtures now return the native account ID,
+mode and single stored hash with its explicit algorithm. The native verifier
+checks the supplied password rather than treating a pre-filtered SQL row as
+proof. The tests retain local/explicit authentication and local switch-user
+coverage. See Core 5.1.9 for password migration and native schema ownership.
+
+## Native account lifecycle deployment
+
+CoreFoundation and Core account lifecycle changes are shared by all BASE3 hosts. Only the native system directory activates migrations 001 and 002. XRM composes the optional account mail sender; Contourz uses its existing signed identity lookup and central account URL. Host-owned WordPress, Moodle and ILIAS account APIs remain unchanged. See the XRM deployment guide for order, tests, and explicit transport configuration.
+
+Account approvals in XRM use Settings > BASE3 > Account approvals. The public approval page is removed.

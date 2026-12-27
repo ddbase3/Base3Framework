@@ -27,7 +27,7 @@ final class Base3SystemAuthTest extends TestCase {
 		try {
 			$new=new \Base3\Core\ServiceLocator();\Base3\Core\ServiceLocator::useInstance($new);
 			$db=new \Base3\Test\Support\RecordingDatabaseStub();
-			$db->singleRow=['name'=>'maria','mode'=>1];
+			$db->singleRow=['id'=>42,'name'=>'maria','mode'=>1,'password'=>\Base3\Core\Accesscontrol\Authentication\Base3SystemPassword::hash('s3cr3t'),'password_algorithm'=>'argon2id'];
 			$new->set('database',$db, \Base3\CoreFoundation\Api\IContainer::SHARED);
 			$a=new \Base3\Core\Accesscontrol\Authentication\Base3SystemAuth();
 			$this->assertSame('base3systemauth',$a::getName());
@@ -35,7 +35,7 @@ final class Base3SystemAuthTest extends TestCase {
 			$_REQUEST=['login'=>true,'username'=>"ma'ria",'password'=>'s3cr3t'];
 			$this->assertSame('maria',$a->login());
 			$this->assertStringContainsString("ma\\'ria",$db->singleQueries[0]);
-			$this->assertStringContainsString(md5('s3cr3t'),$db->singleQueries[0]);
+			$this->assertStringNotContainsString(md5('s3cr3t'),$db->singleQueries[0]);
 			$db->singleRow=null;
 			$this->assertNull($a->login());
 		} finally { $_REQUEST=$request;\Base3\Core\ServiceLocator::useInstance($old); }
@@ -49,9 +49,9 @@ final class Base3SystemAuthTest extends TestCase {
 			$new->set('database',$db, \Base3\CoreFoundation\Api\IContainer::SHARED);
 			$a=new \Base3\Core\Accesscontrol\Authentication\Base3SystemAuth();
 			$_REQUEST=['login'=>true,'username'=>'admin','password'=>'pw','switchuser'=>'other'];
-			$db->singleRow=['name'=>'admin','mode'=>1];
+			$db->singleRow=['id'=>42,'name'=>'admin','mode'=>1,'password'=>\Base3\Core\Accesscontrol\Authentication\Base3SystemPassword::hash('pw'),'password_algorithm'=>'argon2id'];
 			$this->assertSame('admin',$a->login());
-			$db->singleRow=['name'=>'admin','mode'=>2];
+			$db->singleRow=['id'=>42,'name'=>'admin','mode'=>2,'password'=>\Base3\Core\Accesscontrol\Authentication\Base3SystemPassword::hash('pw'),'password_algorithm'=>'argon2id'];
 			$this->assertSame('other',$a->login());
 		} finally { $_REQUEST=$request;\Base3\Core\ServiceLocator::useInstance($old); }
 	}

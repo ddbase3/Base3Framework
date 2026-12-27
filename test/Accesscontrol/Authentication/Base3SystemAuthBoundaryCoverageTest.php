@@ -68,12 +68,12 @@ final class Base3SystemAuthBoundaryCoverageTest extends TestCase {
 		});
 		$this->assertSame(1, $db->connections);
 		$this->assertStringContainsString("o''hara", $db->queries[0]);
-		$this->assertStringContainsString(md5('guess'), $db->queries[0]);
+		$this->assertStringNotContainsString(md5('guess'), $db->queries[0]);
 	}
 
 	public function testAuthenticatedUserNameIsReturnedFromDatabase(): void {
 		$db = new RecordingUsermanagerDatabaseFixture();
-		$db->singleRows = [['name' => 'alice', 'mode' => 1]];
+		$db->singleRows = [['id' => 42, 'name' => 'alice', 'mode' => 1, 'password' => \Base3\Core\Accesscontrol\Authentication\Base3SystemPassword::hash('correct'), 'password_algorithm' => 'argon2id']];
 		$this->withDatabase($db, function(Base3SystemAuth $auth): void {
 			$_REQUEST = ['login' => 1, 'username' => 'alice', 'password' => 'correct'];
 			$this->assertSame('alice', $auth->login());
@@ -83,7 +83,7 @@ final class Base3SystemAuthBoundaryCoverageTest extends TestCase {
 	public function testSwitchUserOnlyAllowedForAuthenticatedAdminRow(): void {
 		foreach ([[1, 'alice'], [2, 'target']] as [$mode, $expected]) {
 			$db = new RecordingUsermanagerDatabaseFixture();
-			$db->singleRows = [['name' => 'alice', 'mode' => $mode]];
+			$db->singleRows = [['id' => 42, 'name' => 'alice', 'mode' => $mode, 'password' => \Base3\Core\Accesscontrol\Authentication\Base3SystemPassword::hash('correct'), 'password_algorithm' => 'argon2id']];
 			$this->withDatabase($db, function(Base3SystemAuth $auth) use ($expected): void {
 				$_REQUEST = ['login' => 1, 'username' => 'alice', 'password' => 'correct', 'switchuser' => 'target'];
 				$this->assertSame($expected, $auth->login());
