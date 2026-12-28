@@ -120,3 +120,7 @@ behavior. The Core owner documents the actual native password processing.
 Native account registration, verification, approval and password recovery are implemented by Core and the composing XRM project. Host-native accounts are not migrated to XRM. The operator must configure email delivery and finalize account notices before public enrollment. The account lifecycle-specific plugin privacy documents describe the actual new fields and flows.
 
 Account approval remains inside the authorized settings area; only bounded verified pending account metadata is displayed. No additional persistent data store is introduced.
+
+## Internal authentication regression
+
+The updated internal authentication regression uses synthetic accounts and a test secret in isolated fixtures. It does not create real accounts, credentials or sessions. The Core and CoreFoundation privacy notes describe production request verification.

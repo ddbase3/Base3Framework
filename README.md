@@ -452,4 +452,8 @@ coverage. See Core 5.1.9 for password migration and native schema ownership.
 
 CoreFoundation and Core account lifecycle changes are shared by all BASE3 hosts. Only the native system directory activates migrations 001 and 002. XRM composes the optional account mail sender; Contourz uses its existing signed identity lookup and central account URL. Host-owned WordPress, Moodle and ILIAS account APIs remain unchanged. See the XRM deployment guide for order, tests, and explicit transport configuration.
 
-Account approvals in XRM use Settings > BASE3 > Account approvals. The public approval page is removed.
+Account approvals in XRM use Settings > Account > Account approvals. The public approval page is removed.
+
+## Internal authentication regression
+
+The framework regression test for InternalHmacAuth now verifies the complete signed request, replay denial, exact actor validation and stateless selection. See Core, CoreFoundation and MissionBay for the coordinated internal authentication release.
