@@ -27,3 +27,6 @@ sitemap-*.xml
 # Generated composer file (base file should be committed)
 composer.json
 
+
+# Installation-specific dependency lock
+/composer.lock
